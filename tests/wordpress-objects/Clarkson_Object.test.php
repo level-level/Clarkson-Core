@@ -2,6 +2,7 @@
 
 use Clarkson_Core\WordPress_Object\Clarkson_Object;
 use Clarkson_Core\WordPress_Object\Clarkson_Term;
+use Clarkson_Core\WordPress_Object\Clarkson_User;
 
 class ClarksonObjectTest extends \WP_Mock\Tools\TestCase {
 	use \Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
@@ -91,5 +92,32 @@ class ClarksonObjectTest extends \WP_Mock\Tools\TestCase {
 		);
 		\WP_Mock::userFunction( 'wp_reset_postdata' )->once();
 		$this->assertEquals( 'test', $object->get_excerpt() );
+	}
+
+	public function test_get_author_id_returns_int() {
+		$post              = Mockery::mock( '\WP_Post' );
+		$post->ID          = self::POST_ID;
+		$post->post_author = '7';
+		$object            = new Clarkson_Object( $post );
+		$this->assertSame( 7, $object->get_author_id() );
+	}
+
+	public function test_get_author_id_strictly_matches_user_get_id() {
+		$post              = Mockery::mock( '\WP_Post' );
+		$post->ID          = self::POST_ID;
+		$post->post_author = '7';
+		$user              = Mockery::mock( '\WP_User' );
+		$user->ID          = 7;
+		$object            = new Clarkson_Object( $post );
+		$author            = new Clarkson_User( $user );
+		$this->assertTrue( $object->get_author_id() === $author->get_id() );
+	}
+
+	public function test_get_author_id_returns_null_without_author() {
+		$post              = Mockery::mock( '\WP_Post' );
+		$post->ID          = self::POST_ID;
+		$post->post_author = '0';
+		$object            = new Clarkson_Object( $post );
+		$this->assertNull( $object->get_author_id() );
 	}
 }

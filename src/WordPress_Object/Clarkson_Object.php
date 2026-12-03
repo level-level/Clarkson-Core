@@ -371,11 +371,11 @@ class Clarkson_Object implements \JsonSerializable {
 	/**
 	 * Get the post author id.
 	 *
-	 * @return null|string
+	 * @return null|int
 	 */
 	public function get_author_id() {
 		if ( $this->_post->post_author ) {
-			return $this->_post->post_author;
+			return (int) $this->_post->post_author;
 		}
 
 		return null;
