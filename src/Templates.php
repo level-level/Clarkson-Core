@@ -134,12 +134,18 @@ class Templates {
 					$version = 'no-version';
 				}
 
-				$twig_args['cache'] = sprintf(
+				$cache_dir = sprintf(
 					'%s/%s/cache/twig/%s/',
 					sys_get_temp_dir(),
 					get_current_user(),
 					$version
 				);
+
+				if ( $this->is_cache_dir_writable( $cache_dir ) ) {
+					$twig_args['cache'] = $cache_dir;
+				} else {
+					user_error( sprintf( 'Twig cache directory is not writable: %s. Default caching is disabled.', $cache_dir ), E_USER_NOTICE );
+				}
 			}
 			/**
 			 * Allows manipulation of the twig envirionment settings.
@@ -189,6 +195,26 @@ class Templates {
 			$this->twig = apply_filters( 'clarkson_twig_environment', $twig );
 		}
 		return $this->twig;
+	}
+
+	/**
+	 * Check the cache directory or the nearest existing parent directory.
+	 *
+	 * @param string $cache_dir Twig cache directory.
+	 * @return bool Whether Twig can write to or create the directory.
+	 */
+	private function is_cache_dir_writable( string $cache_dir ):bool {
+		$directory = rtrim( $cache_dir, '/\\' );
+
+		while ( ! file_exists( $directory ) && ! is_link( $directory ) ) {
+			$parent = dirname( $directory );
+			if ( $parent === $directory ) {
+				return false;
+			}
+			$directory = $parent;
+		}
+
+		return is_dir( $directory ) && is_writable( $directory );
 	}
 
 
