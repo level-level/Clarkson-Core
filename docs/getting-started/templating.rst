@@ -3,6 +3,13 @@ Templating
 
 Clarkon Core allows you to write templates using `Twig <https://twig.symfony.com/>`_.
 
+Twig caching
+---
+
+In the production environment, Twig caches compiled templates in the system temporary directory, under ``<user>/cache/twig/<theme version>/``. If the cache directory, or its nearest existing parent, is not writable, caching is disabled and a PHP notice is emitted. A missing cache directory can still be created by Twig when its existing parent is writable.
+
+The ``clarkson_twig_args`` filter can override the default cache setting; custom cache paths are not checked by this default configuration.
+
 Structure
 ---
 

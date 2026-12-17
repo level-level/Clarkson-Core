@@ -19,4 +19,30 @@ class ClarksonCoreTemplatesTest extends \WP_Mock\Tools\TestCase {
 		$this->assertInstanceOf( Templates::class, $cc_templates );
 		return $cc_templates;
 	}
+
+	public function test_cache_directory_writability() {
+		$directory = sys_get_temp_dir() . '/clarkson-twig-cache-' . uniqid();
+		mkdir( $directory, 0700 );
+		$file = $directory . '/file';
+		touch( $file );
+
+		$method = new \ReflectionMethod( Templates::class, 'is_cache_dir_writable' );
+		$method->setAccessible( true );
+		$templates = ( new \ReflectionClass( Templates::class ) )->newInstanceWithoutConstructor();
+
+		try {
+			$this->assertTrue( $method->invoke( $templates, $directory . '/' ) );
+			$this->assertTrue( $method->invoke( $templates, $directory . '/missing/child/' ) );
+			$this->assertFalse( $method->invoke( $templates, $file . '/child/' ) );
+
+			chmod( $directory, 0500 );
+			clearstatcache();
+			$this->assertFalse( $method->invoke( $templates, $directory . '/' ) );
+			$this->assertFalse( $method->invoke( $templates, $directory . '/missing/child/' ) );
+		} finally {
+			chmod( $directory, 0700 );
+			unlink( $file );
+			rmdir( $directory );
+		}
+	}
 }
