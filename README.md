@@ -24,6 +24,11 @@ Uses the internal [Template Hierarchy](https://developer.wordpress.org/themes/ba
 {% endblock %}
 ```
 
+### Twig caching
+In production, Twig caches compiled templates in the system temporary directory under `<user>/cache/twig/<theme version>/`. If the cache directory or its nearest existing parent is not writable, default caching is disabled and a PHP notice is emitted. Twig can create a missing cache directory when its existing parent is writable.
+
+The `clarkson_twig_args` filter can override the default cache setting; custom cache paths are not checked by this default configuration.
+
 ### Autoloading of WordPress-object classes per Custom Post Type.
 It autoloads a default [Clarkson Object](https://github.com/level-level/Clarkson-Core/blob/master/post-objects/Clarkson_Object.php) that is just like `WP_Post` but with some more handy stuff.
 When you register a Custom Post Type `ll_company` your custom class `ll_company` gets loaded in the Twig context as `objects` variable within the `archive-company.twig`.  
