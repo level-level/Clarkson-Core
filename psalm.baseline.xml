@@ -1,12 +1,59 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<files psalm-version="3.18.2@19aa905f7c3c7350569999a93c40ae91ae4e1626">
+<files psalm-version="4.30.0@d0bc6e25d89f649e4f36a534f330f8bb4643dd69">
+  <file src="lib/clarkson-core-gutenberg-block-manager.php">
+    <ArgumentTypeCoercion occurrences="1">
+      <code>$clarkson_block</code>
+    </ArgumentTypeCoercion>
+    <InvalidClass occurrences="1">
+      <code>\WP_Block_type</code>
+    </InvalidClass>
+  </file>
+  <file src="lib/clarkson-core-objects.php">
+    <InvalidCast occurrences="1">
+      <code>$post</code>
+    </InvalidCast>
+  </file>
+  <file src="lib/clarkson-core-templates.php">
+    <ArgumentTypeCoercion occurrences="2">
+      <code>'WP_Post_Type'</code>
+      <code>'WP_Term'</code>
+    </ArgumentTypeCoercion>
+    <ParadoxicalCondition occurrences="1">
+      <code>! $post_type || empty( $post_type )</code>
+    </ParadoxicalCondition>
+    <UndefinedDocblockClass occurrences="1">
+      <code>null|Twig_Environment</code>
+    </UndefinedDocblockClass>
+    <UndefinedFunction occurrences="1">
+      <code>wp_get_environment_type()</code>
+    </UndefinedFunction>
+  </file>
+  <file src="lib/clarkson-core-twig-extension.php">
+    <UndefinedDocblockClass occurrences="1">
+      <code>array|Twig_SimpleFunction[]</code>
+    </UndefinedDocblockClass>
+  </file>
   <file src="wordpress-objects/Clarkson_Object.php">
+    <ArgumentTypeCoercion occurrences="1">
+      <code>'WP_Post'</code>
+    </ArgumentTypeCoercion>
+    <PossiblyInvalidDocblockTag occurrences="2">
+      <code>@var   \Clarkson_Term   $term     Term objects.</code>
+      <code>@var   \Clarkson_Term   $term     Term objects.</code>
+    </PossiblyInvalidDocblockTag>
+    <RedundantPropertyInitializationCheck occurrences="2">
+      <code>isset( $this-&gt;_content )</code>
+      <code>isset( $this-&gt;_excerpt )</code>
+    </RedundantPropertyInitializationCheck>
     <UnsafeInstantiation occurrences="2">
       <code>new $class( $post )</code>
       <code>new $class( get_post( $id ) )</code>
     </UnsafeInstantiation>
   </file>
   <file src="wordpress-objects/Clarkson_Term.php">
+    <RedundantCastGivenDocblockType occurrences="1">
+      <code>(int) $term_id</code>
+    </RedundantCastGivenDocblockType>
     <UnsafeInstantiation occurrences="4">
       <code>new $class( $term-&gt;term_id, $taxonomy ? $taxonomy : static::$taxonomy )</code>
       <code>new $class( $term-&gt;term_id, $taxonomy ? $taxonomy : static::$taxonomy )</code>
