@@ -40,4 +40,45 @@ class ClarksonCoreTemplatesTest extends \WP_Mock\Tools\TestCase {
 		\WP_Mock::userFunction( 'wp_cache_set' );
 		$this->assertEquals( array( 'page-alt' ), $cc_templates->get_templates( array( 'page-alt' ) ) );
 	}
+
+	public function test_cache_directory_writability() {
+		$directory = sys_get_temp_dir() . '/clarkson-twig-cache-' . uniqid();
+		mkdir( $directory, 0700 );
+		$file = $directory . '/file';
+		touch( $file );
+
+		$method = new \ReflectionMethod( \Clarkson_Core_Templates::class, 'is_cache_dir_writable' );
+		$method->setAccessible( true );
+		$templates = ( new \ReflectionClass( \Clarkson_Core_Templates::class ) )->newInstanceWithoutConstructor();
+
+		try {
+			$this->assertTrue( $method->invoke( $templates, $directory . '/' ) );
+			$this->assertTrue( $method->invoke( $templates, $directory . '/missing/child/' ) );
+			$this->assertFalse( $method->invoke( $templates, $file . '/child/' ) );
+		} finally {
+			unlink( $file );
+			rmdir( $directory );
+		}
+	}
+
+	public function test_unwritable_cache_directory() {
+		$directory = sys_get_temp_dir() . '/clarkson-twig-cache-' . uniqid();
+		mkdir( $directory, 0500 );
+		clearstatcache();
+
+		$method = new \ReflectionMethod( \Clarkson_Core_Templates::class, 'is_cache_dir_writable' );
+		$method->setAccessible( true );
+		$templates = ( new \ReflectionClass( \Clarkson_Core_Templates::class ) )->newInstanceWithoutConstructor();
+
+		try {
+			if ( is_writable( $directory ) ) {
+				$this->markTestSkipped( 'The current user can write to a read-only directory.' );
+			}
+			$this->assertFalse( $method->invoke( $templates, $directory . '/' ) );
+			$this->assertFalse( $method->invoke( $templates, $directory . '/missing/child/' ) );
+		} finally {
+			chmod( $directory, 0700 );
+			rmdir( $directory );
+		}
+	}
 }
